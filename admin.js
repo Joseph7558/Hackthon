@@ -1,1 +1,9 @@
-import fs from 'node:fs';import path from 'node:path';const file=path.join(process.env.DATA_DIR||'./data','db.json');const db=JSON.parse(fs.readFileSync(file));const user=db.users.find(u=>u.email===process.argv[2]);if(!user)throw Error('User not found');user.role='admin';fs.writeFileSync(file,JSON.stringify(db,null,2));console.log('Administrator granted. Restart server.');
+import { createStore } from './store.js';
+
+const store = createStore({ demo: process.env.DEMO_MODE === '1' });
+const { db, version } = await store.load();
+const user = db.users.find(u => u.email === process.argv[2]);
+if (!user) throw Error('User not found');
+user.role = 'admin';
+await store.save(db, version);
+console.log(store.isRemote ? 'Administrator granted in Redis.' : 'Administrator granted. Restart server.');

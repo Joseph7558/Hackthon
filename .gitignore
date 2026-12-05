@@ -3,5 +3,6 @@ demo-data
 node_modules
 .env
 .git
+.vercel
 
 demo-v2-data

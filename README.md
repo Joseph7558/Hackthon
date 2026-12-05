@@ -69,10 +69,17 @@ All paths are relative to `/api/`. Login and registration accept a JSON POST and
 | `DISPUTE_HOURS` | 24 | Payout window, clamped to 1–168 hours |
 | `GEMINI_API_KEY` | unset | Optional server-side roadmap generation |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Model for configured Gemini requests |
+| `UPSTASH_REDIS_REST_URL` | unset | Optional Upstash/Vercel Redis REST URL (`KV_REST_API_URL` also supported) |
+| `UPSTASH_REDIS_REST_TOKEN` | unset | Optional Upstash/Vercel Redis REST token (`KV_REST_API_TOKEN` also supported) |
+| `REDIS_KEY` | `skillloop:db` or `skillloop:demo:db` | Redis key storing the JSON state |
 
 PowerShell does not load `.env.example` automatically. Set values using `$env:NAME = 'value'`. The Gemini integration sends the requested skill, proficiency, style and goal to Google. Use nonsensitive prompts. When Gemini is unavailable the plan uses a labeled local template. Live Gemini was not tested.
 
 Single-process JSON writes use a temporary file and atomic rename. Stop the server before backup or restore. Copy the complete data directory and restrict its permissions. Run one replica with a persistent data mount and terminate HTTPS at your hosting proxy. Keep demo data off the regular deployment and check migrated data for legacy public-password demo accounts. The included Dockerfile starts the same application. To provision an admin, stop the server and run `node admin.js your@email.example` with the matching `DATA_DIR`. Restart afterward.
+
+### Deploy on Vercel (Free / Hobby plan)
+
+Vercel serves `public/` statically and routes `/api/*` requests through `api/[...path].js`. Because serverless filesystems are ephemeral, connect a free **Upstash Redis** database (via the Vercel Marketplace Upstash integration or an Upstash account) so `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` and `KV_REST_API_TOKEN`) are set in your Vercel project environment variables. Then deploy with `vercel` or by importing the repository in the Vercel dashboard.
 
 New bearer tokens expire after one day. Browser tokens use local storage. Sign-in requests have basic per-process throttling. Keep database files private. Password recovery requires an email workflow and is unavailable. There is no production security audit, multi-replica storage, background job worker, or email delivery.
 
